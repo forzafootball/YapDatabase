@@ -2733,6 +2733,23 @@ static YDBLogHandler logHandler = nil;
 	}});
 }
 
+- (void)flushCheckpointsWithCompletionQueue:(nullable dispatch_queue_t)completionQueue
+                            completionBlock:(dispatch_block_t)completionBlock
+{
+	if (completionQueue == NULL)
+		completionQueue = dispatch_get_main_queue();
+	
+	// A passive checkpoint runs on the checkpointQueue, and when the WAL has grown too large it queues
+	// an aggressive checkpoint on the writeQueue. Both queues are serial, so draining the checkpointQueue
+	// first and then the writeQueue waits for both kinds.
+	
+	dispatch_async(checkpointQueue, ^{
+		dispatch_async(self->writeQueue, ^{
+			dispatch_async(completionQueue, completionBlock);
+		});
+	});
+}
+
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 #pragma mark Pooling
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
