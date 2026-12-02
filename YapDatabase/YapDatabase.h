@@ -917,6 +917,24 @@ extern NSString *const YapDatabaseModifiedExternallyKey;
 - (void)flushExtensionRequestsWithCompletionQueue:(nullable dispatch_queue_t)completionQueue
 									       completionBlock:(nullable dispatch_block_t)completionBlock;
 
+/**
+ * Invokes the completionBlock once the checkpoints already queued, and any they lead to, have finished.
+ *
+ * A checkpoint runs on the database's own queues after a read-write transaction completes,
+ * so it can still hold the database's file locks after the transaction's completionBlock has run.
+ * An app whose database is in a shared container can use this to keep a background task
+ * until those locks are released.
+ *
+ * @param completionQueue
+ *   The dispatch queue to invoke the completionBlock on.
+ *   If NULL, dispatch_get_main_queue() is automatically used.
+ *
+ * @param completionBlock
+ *   The block to invoke once the queued checkpoints have finished.
+ */
+- (void)flushCheckpointsWithCompletionQueue:(nullable dispatch_queue_t)completionQueue
+                            completionBlock:(dispatch_block_t)completionBlock;
+
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 #pragma mark Connection Pooling
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
